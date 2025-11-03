@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="满屏温馨弹窗互动页面，传递温暖祝福">
+    <title>繁星★出品 | 好好爱自己</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #fff;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        h1 {
+            text-align: center;
+            color: #f6b6b6;
+            margin: 20px 0;
+            letter-spacing: 2px;
+            font-size: 26px;
+            text-shadow: 0 1px 10px rgba(255,73,158,0.4);
+            padding: 0 10px;
+        }
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            padding-top: 30px;
+        }
+        .open-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #ff6b6b, #ff499e);
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(255,73,158,0.3);
+            transition: all 0.2s;
+        }
+        .open-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(255,73,158,0.4);
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.1);
+            z-index: 999;
+            display: none;
+        }
+        .modal-content {
+            position: fixed;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            animation: fadeIn 0.3s, bounce 0.3s;
+            z-index: 1000;
+            max-width: 280px;
+        }
+        .modal-title {
+            margin: 0 15px 0;
+            font-size: 18px;
+            text-align: center;
+            color: #333;
+        }
+        .modal-text {
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0 20px 0;
+            text-align: center;
+            color: #666;
+        }
+        .close-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            display: block;
+            margin: 10px auto 0;
+            transition: background 0.2s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes bounce {
+            from { transform: scale(0.8); }
+            to { transform: scale(1); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <h1>❤️ 在新的一个月要好好爱自己哦 ❤️</h1>
+    <div class="btn-container">
+        <button class="open-btn" id="openBtn">接受祝福🥰</button>
+    </div>
+    <script>
+        // 多种弹窗配色组合
+        const colors = [
+            { bg: "#F9F2E7", text: "#B22222" },
+            { bg: "#F1F8E9", text: "#228B22" },
+            { bg: "#FDEDEC", text: "#FF6347" },
+            { bg: "#F5F5F5", text: "#228B22" },
+            { bg: "#E8F5E9", text: "#1B5E20" },
+            { bg: "#E0F7FA", text: "#008B8B" },
+            { bg: "#F3E5F5", text: "#8E24AA" },
+            { bg: "#FFF3E0", text: "#E65100" },
+            { bg: "#ECEFF1", text: "#263238" },
+            { bg: "#FFECB3", text: "#F57C00" },
+            { bg: "#FFEBEE", text: "#B71C1C" },
+            { bg: "#EDE7F6", text: "#5E35B1" },
+            { bg: "#F5F5DC", text: "#8D6E63" },
+            { bg: "#E8EAF6", text: "#1A237E" }
+        ];
+
+        // 温暖提示文案
+        const warmTexts = [
+            "今天的你也在闪闪发光，要继续加油哦",
+            "别忘记给自己一个微笑，你值得被温柔对待",
+            "好好吃饭，好好睡觉，好好爱自己",
+            "你已经很努力了，偶尔休息一下也没关系",
+            "每一天都是新的开始，要充满期待呀",
+            "记得给自己留一点时间，做喜欢的事情",
+            "你笑起来的样子真的很好看，要多笑笑哦",
+            "不管怎样，你都是独一无二的存在",
+            "累了就抱抱自己，你真的很了不起",
+            "要相信，一切都会越来越好的"
+        ];
+
+        // 生成随机颜色
+        function getRandomColor() {
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // 生成随机位置
+        function getRandomPosition() {
+            const maxX = window.innerWidth - 300;
+            const maxY = window.innerHeight - 200;
+            const x = Math.floor(Math.random() * maxX);
+            const y = Math.floor(Math.random() * maxY);
+            return { x, y };
+        }
+
+        // 创建单个弹窗
+        function createSingleModal() {
+            const modalOverlay = document.createElement("div");
+            modalOverlay.className = "modal-overlay";
+            document.body.appendChild(modalOverlay);
+
+            const modalContent = document.createElement("div");
+            modalContent.className = "modal-content";
+            const color = getRandomColor();
+            modalContent.style.backgroundColor = color.bg;
+            modalContent.style.color = color.text;
+
+            const position = getRandomPosition();
+            modalContent.style.left = `${position.x}px`;
+            modalContent.style.top = `${position.y}px`;
+
+            const randomText = warmTexts[Math.floor(Math.random() * warmTexts.length)];
+
+            modalContent.innerHTML = `
+                <h3 class="modal-title">温暖提示💖</h3>
+                <p class="modal-text">${randomText}</p>
+                <button class="close-btn" style="background: ${color.bg}; color: ${color.text}; border: 1px solid ${color.text};">好的</button>
+            `;
+            document.body.appendChild(modalContent);
+
+            // 关闭按钮事件
+            const closeBtn = modalContent.querySelector(".close-btn");
+            closeBtn.addEventListener("click", () => {
+                modalContent.style.animation = "fadeOut 0.3s";
+                modalOverlay.style.animation = "fadeOut 0.3s";
+                setTimeout(() => {
+                    document.body.removeChild(modalContent);
+                    document.body.removeChild(modalOverlay);
+                }, 300);
+            });
+
+            // 弹窗自动移动
+            setInterval(() => {
+                if (document.body.contains(modalContent)) {
+                    const newPosition = getRandomPosition();
+                    modalContent.style.left = `${newPosition.x}px`;
+                    modalContent.style.top = `${newPosition.y}px`;
+                    modalContent.style.transform = `scale(${0.9 + Math.random() * 0.2})`;
+                }
+            }, 3000);
+        }
+
+        let loopInterval = null;
+
+        // 开始循环打开弹窗
+        function startModalLoop() {
+            stopModalLoop();
+            createSingleModal();
+            loopInterval = setInterval(createSingleModal, 200);
+        }
+
+        // 停止循环
+        function stopModalLoop() {
+            clearInterval(loopInterval);
+        }
+
+        // 按钮点击触发
+        document.getElementById("openBtn").addEventListener("click", startModalLoop);
+    </script>
+</body>
+</html>
